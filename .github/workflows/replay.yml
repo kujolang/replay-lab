@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runtime: [original, latest]
+        runtime: [original, v1.11.0, latest]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,12 +45,13 @@ jobs:
           RUNTIME: ${{ matrix.runtime }}
         run: |
           tag=v1.9.0
+          if [[ "$RUNTIME" == v1.11.0 ]]; then tag=v1.11.0; fi
           if [[ "$RUNTIME" == latest ]]; then
             tag=$(gh api repos/kujolang/kujo/releases/latest --jq .tag_name)
           fi
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
-      - uses: kujolang/kujo/.github/actions/setup-kujo@2cfaf185ad03059c89ef4f72fb061074255d00fc
+      - uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         id: kujo
         with:
           version: ${{ steps.release.outputs.tag }}
